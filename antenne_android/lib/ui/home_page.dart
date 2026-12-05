@@ -18,11 +18,15 @@ class HomePage extends StatelessWidget {
     final playlists = library.playlists;
     return Scaffold(
       appBar: AppBar(title: const Text('Antenne')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _add(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Ajouter'),
-      ),
+      // Sur un téléviseur, le bouton flottant est hors d'atteinte de la télécommande (il recouvre la liste) :
+      // l'ajout y est une ligne de la liste.
+      floatingActionButton: isTelevision
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _add(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Ajouter'),
+            ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 96),
         children: [
@@ -38,15 +42,28 @@ class HomePage extends StatelessWidget {
             child: Text('Playlists', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ),
           if (playlists.isEmpty)
-            const SizedBox(
+            SizedBox(
               height: 320,
               child: EmptyState(
                 icon: Icons.playlist_add,
                 title: 'Aucune playlist',
                 message: 'Ajoute ton compte IPTV, un lien M3U ou un fichier .m3u.',
+                // Au premier lancement sur un téléviseur, la télécommande part de ce bouton.
+                action: FilledButton.icon(
+                  autofocus: isTelevision,
+                  onPressed: () => _add(context),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Ajouter une playlist'),
+                ),
               ),
             ),
           for (final playlist in playlists) _PlaylistTile(playlist: playlist, refreshing: library.refreshing.contains(playlist.id)),
+          if (isTelevision && playlists.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.add),
+              title: const Text('Ajouter une playlist'),
+              onTap: () => _add(context),
+            ),
           const Divider(height: 32),
           ListTile(
             leading: const Icon(Icons.troubleshoot),
