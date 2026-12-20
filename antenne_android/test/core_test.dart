@@ -36,6 +36,16 @@ class MemoryPasswords implements PasswordStore {
 }
 
 void main() {
+  test('une chaîne « EVENT ONLY » est reconnue, pas une chaîne ordinaire', () {
+    bool eventOnly(String name) => Channel(name: name, url: 'http://a.example/1.ts').isEventOnly;
+    expect(eventOnly('FR| DISNEY+ EVENTS 03 [EVENT ONLY]'), isTrue);
+    expect(eventOnly('UK: Sky Sports PPV 4 (Events Only)'), isTrue);
+    expect(eventOnly('US| NFL 12 event-only'), isTrue);
+    expect(eventOnly('FR| TF1 HD'), isFalse);
+    expect(eventOnly('✦●✦ DISNEY+ EVENTS ✦●✦'), isFalse);
+    expect(eventOnly('Prevention Only TV'), isFalse);
+  });
+
   group('M3U', () {
     test('lit les attributs étendus', () {
       final channels = M3uParser.parse('#EXTM3U x-tvg-url="http://epg"\n'

@@ -33,6 +33,14 @@ public struct Channel: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+extension Channel {
+    /// Chaîne qui n'émet que pendant un événement en direct (« FR| DAZN 98 [EVENT ONLY] ») : vide le reste
+    /// du temps, son échec de lecture n'est pas une panne.
+    public var isEventOnly: Bool {
+        name.range(of: #"\bevents?[\s_-]*only\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+}
+
 public struct Playlist: Codable, Hashable, Identifiable, Sendable {
     public enum Source: Codable, Hashable, Sendable {
         case remote(URL)

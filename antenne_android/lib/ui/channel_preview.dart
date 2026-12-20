@@ -133,7 +133,9 @@ class ChannelPreviewPane extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.all(16),
                               child: Text(
-                                'Aperçu impossible.\nOK pour essayer en plein écran.',
+                                channel.isEventOnly
+                                  ? "Pas d'événement en cours.\nCette chaîne n'émet que pendant un direct."
+                                  : 'Aperçu impossible.\nOK pour essayer en plein écran.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: scheme.onSurfaceVariant),
                               ),

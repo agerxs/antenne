@@ -287,6 +287,7 @@ class _PlayerPageState extends State<PlayerPage> {
       loading: _loading,
       failure: _failure,
       live: channel.isLive,
+      eventOnly: channel.isEventOnly,
       fullscreen: _fullscreen,
       favorite: isFavorite,
       canZap: _canZap,
@@ -382,6 +383,7 @@ class _Screen extends StatefulWidget {
     required this.loading,
     required this.failure,
     required this.live,
+    this.eventOnly = false,
     required this.fullscreen,
     required this.favorite,
     required this.onRetry,
@@ -392,6 +394,9 @@ class _Screen extends StatefulWidget {
 
   final FocusNode focusNode;
   final String title;
+
+  /// Chaîne « EVENT ONLY » : vide hors événement, son échec n'est pas une panne.
+  final bool eventOnly;
 
   /// Ouvert depuis une liste : OK et Bas ouvrent la liste des chaînes, CH+ / CH− zappent.
   final bool canZap;
@@ -591,11 +596,16 @@ class _ScreenState extends State<_Screen> {
             color: Colors.black87,
             padding: const EdgeInsets.all(20),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.warning_amber_rounded, color: scheme.onSurfaceVariant, size: 28),
+              Icon(widget.eventOnly ? Icons.event_outlined : Icons.warning_amber_rounded,
+                  color: scheme.onSurfaceVariant, size: 28),
               const SizedBox(height: 8),
-              const Text('Lecture impossible', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(widget.eventOnly ? "Pas d'événement en cours" : 'Lecture impossible',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text('Le flux ne répond pas, ou ni ExoPlayer ni mpv ne savent le lire.',
+              Text(
+                  widget.eventOnly
+                      ? "Cette chaîne n'émet que pendant un événement en direct (match, combat…). Reviens à l'heure annoncée."
+                      : 'Le flux ne répond pas, ou ni ExoPlayer ni mpv ne savent le lire.',
                   textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
               const SizedBox(height: 8),
               // Détail du lecteur, pour comprendre la panne. Les liens sont masqués : ceux d'un

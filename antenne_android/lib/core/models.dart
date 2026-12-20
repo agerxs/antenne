@@ -31,6 +31,10 @@ class Channel {
 
   bool get isLive => streamId != null;
 
+  /// Chaîne qui n'émet que pendant un événement en direct (« FR| DAZN 98 [EVENT ONLY] ») : vide le reste
+  /// du temps, son échec de lecture n'est pas une panne.
+  bool get isEventOnly => RegExp(r'\bevents?[\s_-]*only\b', caseSensitive: false).hasMatch(name);
+
   Map<String, dynamic> toJson() => {
         'name': name,
         'url': url,

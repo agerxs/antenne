@@ -110,12 +110,15 @@ struct PlayerView: View {
                 .tint(.white)
         case .failed(let detail):
             VStack(spacing: 10) {
-                Image(systemName: "exclamationmark.triangle")
+                // Une chaîne « EVENT ONLY » est vide hors événement : ce n'est pas une panne, on le dit.
+                Image(systemName: channel.isEventOnly ? "calendar.badge.clock" : "exclamationmark.triangle")
                     .font(.system(size: 26, weight: .regular))
                     .foregroundStyle(.secondary)
-                Text("Lecture impossible")
+                Text(channel.isEventOnly ? "Pas d'événement en cours" : "Lecture impossible")
                     .font(.headline)
-                Text("Le flux ne répond pas, ou ni le lecteur d'Apple ni VLC ne savent le lire.")
+                Text(channel.isEventOnly
+                     ? "Cette chaîne n'émet que pendant un événement en direct (match, combat…). Reviens à l'heure annoncée."
+                     : "Le flux ne répond pas, ou ni le lecteur d'Apple ni VLC ne savent le lire.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
