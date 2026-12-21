@@ -64,4 +64,21 @@ void main() {
     final reached = await _walkDown(tester, withPlaylist: true);
     expect(reached, containsAll(['Test', 'Ajouter une playlist']), reason: 'atteint : $reached');
   });
+
+  testWidgets('à la télécommande, Droite sur une playlist ouvre ses actions', (tester) async {
+    await _walkDown(tester, withPlaylist: true);
+    for (var i = 0; i < 12; i++) {
+      final focused = FocusManager.instance.primaryFocus?.context;
+      final onPlaylist = focused != null &&
+          find.descendant(of: find.byWidget(focused.widget), matching: find.text('Test')).evaluate().isNotEmpty;
+      if (onPlaylist) break;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    // Playlist de test tirée d'un fichier : pas d'« Actualiser » (rien à recharger), mais renommer et supprimer.
+    expect(find.text('Renommer'), findsOneWidget);
+    expect(find.text('Supprimer'), findsOneWidget);
+  });
 }

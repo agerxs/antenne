@@ -87,6 +87,7 @@ struct ContentView: View {
                 if playlist.isXtream {
                     if let client = store.xtreamClient(for: id) {
                         XtreamBrowserView(playlist: playlist, client: client, selection: $detailItem)
+                            .playlistActions(playlist)
                             .id(id)
                     } else {
                         PasswordPrompt(playlist: playlist)
@@ -97,8 +98,9 @@ struct ContentView: View {
                         channels: store.channels(in: id),
                         selection: $detailItem,
                         emptyTitle: "Playlist vide",
-                        emptyMessage: "Actualise-la depuis la barre latérale."
+                        emptyMessage: "Actualise-la avec le bouton en haut."
                     )
+                    .playlistActions(playlist)
                     .id(id)
                 }
             }

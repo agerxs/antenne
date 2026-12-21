@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/models.dart';
 import 'add_playlist_page.dart';
@@ -106,15 +107,31 @@ class _PlaylistTile extends StatelessWidget {
       PlaylistKind.xtream => 'Compte ${playlist.username} · Direct, films, séries',
       _ => '${playlist.channelCount} ${playlist.channelCount > 1 ? 'chaînes' : 'chaîne'}',
     };
-    return ListTile(
+    final tile = ListTile(
       leading: Icon(playlist.kind == PlaylistKind.xtream ? Icons.live_tv_outlined : Icons.list_alt_outlined),
       title: Text(playlist.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(isTelevision ? '$subtitle · Droite : actions' : subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: refreshing
           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
           : IconButton(icon: const Icon(Icons.more_vert), tooltip: 'Actions', onPressed: () => _actions(context)),
       onTap: () => openPlaylist(context, playlist),
       onLongPress: () => _actions(context),
+    );
+    if (!isTelevision) return tile;
+    // À la télécommande, le bouton « Actions » est dans la ligne : Droite ne l'atteint pas. Droite (ou Menu)
+    // ouvre donc directement les actions : actualiser, renommer, supprimer.
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: (_, event) {
+        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+        if (event.logicalKey != LogicalKeyboardKey.arrowRight && event.logicalKey != LogicalKeyboardKey.contextMenu) {
+          return KeyEventResult.ignored;
+        }
+        _actions(context);
+        return KeyEventResult.handled;
+      },
+      child: tile,
     );
   }
 
